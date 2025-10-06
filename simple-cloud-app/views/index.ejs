@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cloud Upload & Storage</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>Komputasi Awan Project: MinIO & Kubernetes</h1>
+      <p class="message"><%= message %></p>
+
+      <div class="upload-section">
+        <h2>Upload File Baru</h2>
+        <form action="/upload" method="post" enctype="multipart/form-data">
+          <input type="file" name="fileToUpload" required />
+          <button type="submit">Upload & Simpan</button>
+        </form>
+      </div>
+
+      <div class="file-list-section">
+        <h2>File di MinIO (<%= files.length %> Objek)</h2>
+        <% if (files.length > 0) { %>
+        <table>
+          <thead>
+            <tr>
+              <th>Nama File</th>
+              <th>Ukuran (KB)</th>
+              <th>Terakhir Dimodifikasi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% files.forEach(file => { %>
+            <tr>
+              <td><%= file.name %></td>
+              <td><%= file.size %></td>
+              <td><%= file.lastModified.toLocaleString() %></td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        <% } else { %>
+        <p>Belum ada file yang diupload ke bucket.</p>
+        <% } %>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simple-app-deployment
+spec:
+  replicas: 4 # <<< INI KUNCI DUPLIKASI 4 KALI
+  selector:
+    matchLabels:
+      app: simple-uploader
+  template:
+    metadata:
+      labels:
+        app: simple-uploader
+    spec:
+      containers:
+        - name: simple-uploader-container
+          image: simple-app:v1 # Image Docker yang sudah kita buat sebelumnya
+          imagePullPolicy: Never # Gunakan image lokal dari Docker Desktop
+          ports:
+            - containerPort: 3000
+          env:
+            # ENVIRONMENT VARIABLES untuk koneksi ke MinIO
+            - name: MINIO_ENDPOINT
+              value: "minio-service" # Nama service MinIO di dalam cluster
+            - name: MINIO_PORT
+              value: "9000"
+            - name: MINIO_ACCESS_KEY
+              value: "minioadmin" # Sesuaikan dengan konfigurasi MinIO
+            - name: MINIO_SECRET_KEY
+              value: "minioadmin" # Sesuaikan dengan konfigurasi MinIO
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: simple-app-service
+spec:
+  type: NodePort # Memudahkan akses dari luar cluster (browser Anda)
+  selector:
+    app: simple-uploader
+  ports:
+    - port: 80 # Port service
+      targetPort: 3000 # Port aplikasi di dalam container
+      nodePort: 30001 # Port yang di-expose di host (akses: http://localhost:30001)
