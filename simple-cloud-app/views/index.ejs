@@ -3,19 +3,40 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Cloud Upload & Storage</title>
+    <title>Cloud CRUD Project</title>
     <link rel="stylesheet" href="/style.css" />
+    <style>
+      .status.success {
+        color: green;
+        font-weight: bold;
+      }
+      .status.error {
+        color: red;
+        font-weight: bold;
+      }
+      .action-form {
+        display: inline;
+        margin: 0;
+      }
+    </style>
   </head>
   <body>
     <div class="container">
       <h1>Komputasi Awan Project: MinIO & Kubernetes</h1>
-      <p class="message"><%= message %></p>
+
+      <% if (message) { %>
+      <p class="status <%= status %>"><%= message %></p>
+      <% } %>
 
       <div class="upload-section">
-        <h2>Upload File Baru</h2>
+        <h2>Upload (Create/Replace File)</h2>
         <form action="/upload" method="post" enctype="multipart/form-data">
           <input type="file" name="fileToUpload" required />
-          <button type="submit">Upload & Simpan</button>
+          <button type="submit">Upload/Replace</button>
+          <p class="note">
+            Catatan: Jika Anda mengupload file dengan nama yang sudah ada, file
+            lama akan **ditimpa (replace)**.
+          </p>
         </form>
       </div>
 
@@ -28,6 +49,7 @@
               <th>Nama File</th>
               <th>Ukuran (KB)</th>
               <th>Terakhir Dimodifikasi</th>
+              <th>Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -36,6 +58,25 @@
               <td><%= file.name %></td>
               <td><%= file.size %></td>
               <td><%= file.lastModified.toLocaleString() %></td>
+              <td>
+                <a href="/download/<%= file.name %>" target="_blank">
+                  <button class="action-button">Download</button>
+                </a>
+
+                <form
+                  action="/delete/<%= file.name %>"
+                  method="POST"
+                  class="action-form"
+                >
+                  <button
+                    type="submit"
+                    class="action-button delete-button"
+                    onclick="return confirm('Anda yakin ingin menghapus <%= file.name %>?');"
+                  >
+                    Hapus
+                  </button>
+                </form>
+              </td>
             </tr>
             <% }) %>
           </tbody>
